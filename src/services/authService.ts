@@ -1,11 +1,42 @@
 import { supabase } from '../lib/supabase';
 import { User } from '../types';
+import { SAFE_USER_COLUMNS, sanitizeUserForClient, usernameToAuthEmail } from '../utils/authHelpers';
+
+interface UserProfileRow {
+  id: string;
+  name: string;
+  username: string;
+  role: string;
+  email?: string | null;
+  join_date: string;
+  avatar_url?: string | null;
+  status?: 'active' | 'inactive' | null;
+  deactivated_at?: string | null;
+  deactivated_by?: string | null;
+  deactivation_reason?: string | null;
+}
+
+function mapProfileRow(row: UserProfileRow): User {
+  return sanitizeUserForClient({
+    id: row.id,
+    name: row.name,
+    username: row.username,
+    role: row.role as 'admin' | 'member',
+    email: row.email || undefined,
+    joinDate: row.join_date,
+    avatarUrl: row.avatar_url || undefined,
+    status: row.status || 'active',
+    deactivatedAt: row.deactivated_at || undefined,
+    deactivatedBy: row.deactivated_by || undefined,
+    deactivationReason: row.deactivation_reason || undefined
+  });
+}
 
 export const authService = {
   async signUp(email: string, password: string) {
     const { data, error } = await supabase.auth.signUp({
       email,
-      password,
+      password
     });
     return { data, error };
   },
@@ -13,7 +44,7 @@ export const authService = {
   async signIn(email: string, password: string) {
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
-      password,
+      password
     });
     return { data, error };
   },
@@ -28,44 +59,87 @@ export const authService = {
     return user;
   },
 
-  async loginWithUsername(username: string, role: 'admin' | 'member', password?: string): Promise<User | null> {
+  async updateOwnPassword(newPassword: string): Promise<boolean> {
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) {
+      console.error('Error updating password:', error.message);
+      return false;
+    }
+    return true;
+  },
+
+  /**
+   * Verifies the server-signed Supabase Auth JWT session and loads the
+   * authoritative profile from `public.users`. Prevents localStorage role spoofing.
+   */
+  async restoreSession(): Promise<User | null> {
+    if (!supabase) return null;
     try {
-      // Find user by username and role
-      const { data: users, error } = await supabase
+      const { data: { session }, error } = await supabase.auth.getSession();
+      if (error || !session?.user) {
+        return null;
+      }
+
+      const { data: profile, error: profileError } = await supabase
         .from('users')
-        .select('*')
-        .eq('username', username.toLowerCase())
-        .eq('role', role)
-        .limit(1);
+        .select(SAFE_USER_COLUMNS)
+        .eq('id', session.user.id)
+        .single();
 
-      if (error) {
-        console.error('Error finding user:', error);
+      if (profileError || !profile || profile.status === 'inactive') {
+        await supabase.auth.signOut();
         return null;
       }
 
-      if (!users || users.length === 0) {
+      return mapProfileRow(profile);
+    } catch (err) {
+      console.error('Session restore error:', err);
+      return null;
+    }
+  },
+
+  /**
+   * Authenticates both admins and members via Supabase Auth (bcrypt + JWT)
+   * while keeping the familiar username-based login UX.
+   */
+  async loginWithUsername(
+    username: string,
+    role: 'admin' | 'member',
+    password?: string
+  ): Promise<User | null> {
+    try {
+      if (!username.trim() || !password || !password.trim()) {
         return null;
       }
 
-      const user = users[0];
+      const authEmail = usernameToAuthEmail(username);
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+        email: authEmail,
+        password: password.trim()
+      });
 
-      // For admin users, check password
-      if (role === 'admin') {
-        if (!user.password || !password || user.password !== password) {
-          return null;
-        }
+      if (authError || !authData.user) {
+        return null;
       }
 
-      // Convert database user to app user format
-      return {
-        id: user.id,
-        name: user.name,
-        username: user.username,
-        role: user.role as 'admin' | 'member',
-        email: user.email || undefined,
-        password: user.password || undefined,
-        joinDate: user.join_date
-      };
+      const { data: profile, error: profileError } = await supabase
+        .from('users')
+        .select(SAFE_USER_COLUMNS)
+        .eq('id', authData.user.id)
+        .single();
+
+      if (profileError || !profile) {
+        await supabase.auth.signOut();
+        return null;
+      }
+
+      // Enforce portal role match and active status
+      if (profile.role !== role || profile.status === 'inactive') {
+        await supabase.auth.signOut();
+        return null;
+      }
+
+      return mapProfileRow(profile);
     } catch (error) {
       console.error('Login error:', error);
       return null;
