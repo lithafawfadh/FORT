@@ -137,16 +137,16 @@ export default function Login() {
       return;
     }
 
-    if (role === 'admin' && !password.trim()) {
-      setError('Please enter your admin password');
+    if (!password.trim()) {
+      setError(role === 'admin' ? 'Please enter your admin password' : 'Please enter your password');
       return;
     }
 
     setIsLoading(true);
     try {
-      const success = await login(username.trim(), role, password.trim() || undefined);
+      const success = await login(username.trim(), role, password.trim());
       if (!success) {
-        setError('Invalid credentials. Check your username' + (role === 'admin' ? ' and password' : '') + '.');
+        setError('Invalid credentials. Check your username and password.');
       }
     } catch (err) {
       console.error('Login error:', err);
@@ -384,28 +384,26 @@ export default function Login() {
                   />
                 </div>
 
-                {role === 'admin' && (
-                  <div className="relative">
-                    <input
-                      id="password-field"
-                      type={showPassword ? 'text' : 'password'}
-                      autoComplete="current-password"
-                      value={password}
-                      onFocus={() => setFocusTarget('password')}
-                      onBlur={() => setFocusTarget('none')}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Admin security password"
-                      className="w-full pl-5 pr-11 py-3.5 sm:py-4 rounded-2xl bg-white/25 placeholder-[#081226]/50 text-[#081226] font-semibold text-sm border border-white/30 focus:outline-none focus:ring-4 focus:ring-black/15 focus:bg-white/35 transition-all shadow-inner text-center"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#081226]/70 hover:text-[#081226] transition-colors p-1"
-                    >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
-                )}
+                <div className="relative">
+                  <input
+                    id="password-field"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    value={password}
+                    onFocus={() => setFocusTarget('password')}
+                    onBlur={() => setFocusTarget('none')}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={role === 'admin' ? 'Admin security password' : 'Your password'}
+                    className="w-full pl-5 pr-11 py-3.5 sm:py-4 rounded-2xl bg-white/25 placeholder-[#081226]/50 text-[#081226] font-semibold text-sm border border-white/30 focus:outline-none focus:ring-4 focus:ring-black/15 focus:bg-white/35 transition-all shadow-inner text-center"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#081226]/70 hover:text-[#081226] transition-colors p-1"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
 
                 {error && (
                   <div className="p-2.5 rounded-xl bg-black/30 border border-white/20 text-white text-xs font-medium text-center shadow-md animate-fadeIn">

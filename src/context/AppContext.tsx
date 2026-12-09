@@ -3,8 +3,10 @@ import { User, Payment, Loan, GroupStats, Donation, Warning, MemberExit, Activit
 import { DEFAULT_BANK_ACCOUNTS } from '../utils/bankingApps';
 import { authService } from '../services/authService';
 import { dataService } from '../services/dataService';
+import { supabase } from '../lib/supabase';
 import { MONTHLY_CONTRIBUTION } from '../data/mockData';
 import { useLocalStorage } from '../hooks/useLocalStorage';
+import { calculateGroupFinancials } from '../utils/financialCalculations';
 
 interface AppContextType {
   currentUser: User | null;
@@ -192,33 +194,15 @@ const updateLoanDueDate = async (loanId: string, newDueDate: string) => {
   }
 };
   const calculateGroupStats = () => {
-    const members = activeMembers;
-    const currentYear = new Date().getFullYear();
-    
-    const paidPayments = payments.filter(payment => payment.paid);
-    const totalPaidContributions = paidPayments.reduce((sum, payment) => sum + payment.amount, 0);
-    
-    const totalDonations = donations.reduce((sum, donation) => sum + donation.amount, 0);
-    
-    const activeLoansData = loans.filter(loan => loan.status === 'active');
-    const totalLoanAmount = activeLoansData.reduce((sum, loan) => sum - loan.repaidAmount + loan.amount, 0);
-
-    // Subtract all refunds issued to exited members
-    const totalRefunds = memberExits.reduce((sum, exit) => sum + exit.refundAmount, 0);
-    
-    const monthlyPayments = payments.filter(payment => 
-      payment.year === currentYear && 
-      payment.month === new Date().toLocaleString('default', { month: 'long' }) &&
-      payment.paid
+    setGroupStats(
+      calculateGroupFinancials({
+        activeMembers,
+        payments,
+        loans,
+        donations,
+        memberExits
+      })
     );
-    
-    setGroupStats({
-      totalMembers: members.length,
-      totalFunds: totalPaidContributions + totalDonations - totalLoanAmount - totalRefunds,
-      monthlyCollection: monthlyPayments.length * MONTHLY_CONTRIBUTION,
-      activeLoans: activeLoansData.length,
-      totalLoanAmount
-    });
   };
 
 const refreshData = async (showGlobalLoading: boolean = true) => {
@@ -339,6 +323,47 @@ const refreshData = async (showGlobalLoading: boolean = true) => {
     };
   }, [currentUser?.id]);
 
+  // Verify real Supabase Auth JWT session on mount & listen for auth state changes
+  // (Prevents localStorage role spoofing while preserving instant cached startup when signed in)
+  useEffect(() => {
+    if (!supabase) return;
+    let cancelled = false;
+
+    const verifySession = async () => {
+      const verifiedUser = await authService.restoreSession();
+      if (cancelled) return;
+      if (verifiedUser) {
+        setCurrentUser(verifiedUser);
+      } else {
+        setCurrentUser(null);
+        try {
+          window.localStorage.removeItem('santha_user');
+        } catch {
+          // ignore storage errors
+        }
+      }
+    };
+
+    verifySession();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_OUT') {
+        setCurrentUser(null);
+        try {
+          window.localStorage.removeItem('santha_user');
+          window.localStorage.removeItem(CACHE_KEY);
+        } catch {
+          // ignore storage errors
+        }
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      subscription.unsubscribe();
+    };
+  }, []);
+
   useEffect(() => {
     calculateGroupStats();
   }, [payments, loans, donations, allUsers, memberExits]);
@@ -418,9 +443,11 @@ const markWarningAsRead = async (warningId: string) => {
   };
 
   const logout = () => {
+    void authService.signOut();
     setCurrentUser(null);
-    // Force clear from localStorage to be safe
+    // Force clear session and cached financial data from localStorage on sign-out
     window.localStorage.removeItem('santha_user');
+    window.localStorage.removeItem(CACHE_KEY);
   };
 
   const processMemberExit = async (

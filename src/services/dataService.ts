@@ -1,6 +1,7 @@
 import { supabase } from '../lib/supabase';
 import { User, Payment, Loan, Donation, MeetingReport, Warning, MemberExit, ActivityLog, BankAccount } from '../types';
 import { DEFAULT_BANK_ACCOUNTS } from '../utils/bankingApps';
+import { SAFE_USER_COLUMNS } from '../utils/authHelpers';
 
 // Performance optimization: Simple cache with 30-second duration
 const cache = new Map<string, { data: any; timestamp: number }>();
@@ -83,7 +84,7 @@ export const dataService = {
     
     const { data, error } = await supabase
       .from('users')
-      .select('*')
+      .select(SAFE_USER_COLUMNS)
       .order('created_at', { ascending: true });
 
     if (error) {
@@ -97,7 +98,6 @@ export const dataService = {
       username: user.username,
       role: user.role as 'admin' | 'member',
       email: user.email || undefined,
-      password: user.password || undefined,
       joinDate: user.join_date,
       avatarUrl: user.avatar_url || undefined,
       status: user.status || 'active',
@@ -277,12 +277,11 @@ async sendBulkWarnings(memberIds: string[], warning: Omit<Warning, 'id' | 'membe
         username: user.username,
         role: user.role,
         email: user.email || null,
-        password: user.password || null,
         join_date: user.joinDate,
         avatar_url: user.avatarUrl || null,
         status: 'active'
       })
-      .select()
+      .select(SAFE_USER_COLUMNS)
       .single();
 
     if (error) {
@@ -298,7 +297,6 @@ async sendBulkWarnings(memberIds: string[], warning: Omit<Warning, 'id' | 'membe
       username: data.username,
       role: data.role as 'admin' | 'member',
       email: data.email || undefined,
-      password: data.password || undefined,
       joinDate: data.join_date,
       avatarUrl: data.avatar_url || undefined,
       status: data.status || 'active'
@@ -420,32 +418,30 @@ async updateLoanDueDate(loanId: string, newDueDate: string): Promise<boolean> {
   },
 
   async updateUser(userId: string, updates: { name?: string; password?: string }): Promise<boolean> {
-    const updateData: any = {};
-    
-    if (updates.name) {
-      updateData.name = updates.name;
-    }
-    
     if (updates.password) {
-      updateData.password = updates.password;
+      const { error: pwError } = await supabase.auth.updateUser({
+        password: updates.password
+      });
+      if (pwError) {
+        console.error('Error updating auth password:', pwError);
+        return false;
+      }
     }
 
-    if (Object.keys(updateData).length === 0) {
-      return false;
+    if (updates.name) {
+      const { error } = await supabase
+        .from('users')
+        .update({ name: updates.name })
+        .eq('id', userId);
+
+      if (error) {
+        console.error('Error updating user:', error);
+        return false;
+      }
+      cache.delete('users');
     }
 
-    const { error } = await supabase
-      .from('users')
-      .update(updateData)
-      .eq('id', userId);
-
-    if (error) {
-      console.error('Error updating user:', error);
-      return false;
-    }
-
-    cache.delete('users');
-    return true;
+    return Boolean(updates.name || updates.password);
   },
 
   // Payments
