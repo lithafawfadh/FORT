@@ -148,6 +148,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   
   const darkModeKey = currentUser ? `darkMode_${currentUser.id}` : 'darkMode_guest';
   const [isDarkMode, setIsDarkMode] = useLocalStorage(darkModeKey, false);
+
+  // Sync Tailwind `dark` class on <html> whenever user toggles theme
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('dark', Boolean(isDarkMode));
+    }
+  }, [isDarkMode]);
   const [warnings, setWarnings] = useState<Warning[]>(initialCache.warnings || []);
   const [bankAccounts, setBankAccounts] = useState<BankAccount[]>(initialCache.bankAccounts || DEFAULT_BANK_ACCOUNTS);
 

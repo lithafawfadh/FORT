@@ -3,7 +3,7 @@ import MeetingReportsManagement from './MeetingReportsManagement';
 import {
   BarChart3, Users, DollarSign, CreditCard, FileText, Settings, Gift, X, Landmark,
   FileSpreadsheet, AlertCircle, Award, Bell, Menu, Activity, ChevronRight,
-  TrendingUp, Wallet, ArrowUpRight, Search, AlertTriangle, LogOut
+  TrendingUp, Wallet, ArrowUpRight, Search, AlertTriangle, LogOut, Sun, Moon
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import OverviewDashboard from './OverviewDashboard';
@@ -18,7 +18,7 @@ import BankSettingsManagement from './BankSettingsManagement';
 import DashboardSkeleton from '../common/DashboardSkeleton';
 
 export default function AdminDashboard() {
-  const { groupStats, currentUser, logout, loading, isDarkMode, payments, loans, allUsers, activeMembers, donations, activities } = useApp();
+  const { groupStats, currentUser, logout, loading, isDarkMode, toggleDarkMode, payments, loans, allUsers, activeMembers, donations, activities } = useApp();
   const [activeTab, setActiveTab] = useState(() => {
     return sessionStorage.getItem('adminActiveTab') || 'overview';
   });
@@ -91,15 +91,15 @@ export default function AdminDashboard() {
   const activeTabMeta = allTabs.find(t => t.id === activeTab);
 
   return (
-    <div className="min-h-screen flex bg-[#FAF8F5] text-black font-sans selection:bg-[#FFE600] selection:text-black">
+    <div className="fort-admin-shell min-h-screen flex bg-[#FAF8F5] text-black font-sans selection:bg-[#FFE600] selection:text-black">
       
       {/* ─── DESKTOP SIDEBAR: NEO-BRUTALIST TACTILE (Matching Reference Blueprint) ─── */}
       <aside className="hidden lg:flex flex-col w-72 bg-white border-r-2 border-black h-screen sticky top-0 left-0 z-50">
         
         {/* Brand Block */}
-        <div className="p-6 border-b-2 border-black bg-[#FFE600]">
+        <div className="fort-brand-block p-6 border-b-2 border-black bg-[#FFE600]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-black text-[#FFE600] flex items-center justify-center font-black text-xl border-2 border-black shadow-[2px_2px_0px_#000]">
+            <div className="fort-brand-mark w-10 h-10 bg-black text-[#FFE600] flex items-center justify-center font-black text-xl border-2 border-black shadow-[2px_2px_0px_#000]">
               ■
             </div>
             <div>
@@ -128,7 +128,7 @@ export default function AdminDashboard() {
                       style={isActive ? { backgroundColor: tabTheme.accent } : undefined}
                       className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-none border-2 border-black font-black text-xs tracking-wider transition-all duration-150 ${
                         isActive
-                          ? 'text-black shadow-[3px_3px_0px_#000] translate-x-0.5'
+                          ? 'fort-accent-pill text-black shadow-[3px_3px_0px_#000] translate-x-0.5'
                           : 'bg-white text-black hover:bg-neutral-100 shadow-[2px_2px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[1px_1px_0px_#000]'
                       }`}
                     >
@@ -184,7 +184,7 @@ export default function AdminDashboard() {
           {/* Breadcrumb Title */}
           <div className="flex items-center gap-3">
             <div 
-              className="w-8 h-8 border-2 border-black flex items-center justify-center font-black text-black shadow-[2px_2px_0px_#000]"
+              className="fort-accent-pill w-8 h-8 border-2 border-black flex items-center justify-center font-black text-black shadow-[2px_2px_0px_#000]"
               style={{ backgroundColor: (TAB_THEMES[activeTab] || { accent: '#FFE600' }).accent }}
             >
               FT
@@ -194,7 +194,7 @@ export default function AdminDashboard() {
                 {activeTabMeta?.label || 'DASHBOARD'}
               </h2>
               <span 
-                className="hidden sm:inline-block border-2 border-black text-[9px] font-mono font-black px-1.5 py-0.5 tracking-wider shadow-[1.5px_1.5px_0px_#000] text-black uppercase"
+                className="fort-accent-pill hidden sm:inline-block border-2 border-black text-[9px] font-mono font-black px-1.5 py-0.5 tracking-wider shadow-[1.5px_1.5px_0px_#000] text-black uppercase"
                 style={{ backgroundColor: (TAB_THEMES[activeTab] || { accent: '#FFE600' }).accent }}
               >
                 LIVE
@@ -218,6 +218,21 @@ export default function AdminDashboard() {
                 />
               </div>
             </div>
+
+            {/* Tactile Theme Switch (Light / Obsidian Proofsheet) */}
+            <button
+              type="button"
+              onClick={toggleDarkMode}
+              className="w-9 h-9 bg-white border-2 border-black flex items-center justify-center text-black shadow-[2.5px_2.5px_0px_#000] hover:bg-yellow-100 active:translate-x-0.5 active:translate-y-0.5 transition-all cursor-pointer"
+              aria-label={isDarkMode ? 'Switch to Light Mode' : 'Switch to Obsidian Dark Mode'}
+              title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Obsidian Dark Mode'}
+            >
+              {isDarkMode ? (
+                <Sun className="w-4 h-4 text-[#F0DA00]" />
+              ) : (
+                <Moon className="w-4 h-4 text-black" />
+              )}
+            </button>
 
             {/* Notification Bell Box */}
             <div className="relative">

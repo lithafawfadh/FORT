@@ -177,10 +177,11 @@ Verified by Admin: ${adminName}`;
           </button>
         </div>
 
-        {/* ─── THE SCREENSHOT FRAME (100% Self-Contained) ─── */}
+        {/* ─── THE SCREENSHOT FRAME (100% Self-Contained, always crisp light print) ─── */}
         <div
           ref={cardRef}
           id="whatsapp-screenshot-node"
+          data-snapshot-light="true"
           className="p-4 sm:p-6 bg-[#FAF9F6] text-black font-sans antialiased"
         >
           {/* Snapshot Header */}

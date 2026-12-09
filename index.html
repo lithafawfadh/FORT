@@ -18,6 +18,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Serif:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Pre-paint dark mode sync to prevent white flash on reload -->
+    <script>
+      (function () {
+        try {
+          var rawUser = localStorage.getItem('santha_user');
+          var uid = rawUser ? JSON.parse(rawUser)?.id : null;
+          var key = uid ? 'darkMode_' + uid : 'darkMode_guest';
+          if (JSON.parse(localStorage.getItem(key) || 'false') === true) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

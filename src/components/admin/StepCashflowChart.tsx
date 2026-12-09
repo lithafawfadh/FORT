@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Payment, Loan } from '../../types';
+import { useApp } from '../../context/AppContext';
 import { TrendingUp, MoreHorizontal, ArrowUpRight, DollarSign } from 'lucide-react';
 
 interface StepCashflowChartProps {
@@ -9,6 +10,7 @@ interface StepCashflowChartProps {
 }
 
 export default function StepCashflowChart({ payments, loans, currentFunds }: StepCashflowChartProps) {
+  const { isDarkMode } = useApp();
   const [activeMonthIdx, setActiveMonthIdx] = useState<number | null>(null);
   const [viewMode, setViewMode] = useState<'collection' | 'vault'>('collection');
   const [showOptions, setShowOptions] = useState(false);
@@ -167,10 +169,10 @@ export default function StepCashflowChart({ payments, loans, currentFunds }: Ste
                   y1={y}
                   x2={svgWidth - paddingRight}
                   y2={y}
-                  stroke="#000000"
+                  stroke={isDarkMode ? '#2D2C28' : '#000000'}
                   strokeWidth="1"
                   strokeDasharray="3 3"
-                  opacity="0.2"
+                  opacity={isDarkMode ? '0.9' : '0.2'}
                 />
                 <text
                   x={paddingLeft - 8}
@@ -179,8 +181,8 @@ export default function StepCashflowChart({ payments, loans, currentFunds }: Ste
                   fontSize="10"
                   fontFamily="monospace"
                   fontWeight="bold"
-                  fill="#000000"
-                  opacity="0.6"
+                  fill={isDarkMode ? '#9E9B92' : '#000000'}
+                  opacity={isDarkMode ? '1' : '0.6'}
                 >
                   {tick === 0 ? '$0' : `$${tick}`}
                 </text>
@@ -188,18 +190,18 @@ export default function StepCashflowChart({ payments, loans, currentFunds }: Ste
             );
           })}
 
-          {/* Stepped Area Fill (Coral/Pink matching reference) */}
+          {/* Stepped Area Fill (Editorial Coral) */}
           <path
             d={pathD}
-            fill="#FF8A8A"
-            opacity="0.9"
+            fill={isDarkMode ? 'rgba(224, 109, 109, 0.24)' : '#FF8A8A'}
+            opacity={isDarkMode ? '1' : '0.9'}
           />
 
-          {/* Stepped Top Outline (Crisp 2.5px Black Stroke) */}
+          {/* Stepped Top Outline */}
           <path
             d={lineD}
             fill="none"
-            stroke="#000000"
+            stroke={isDarkMode ? '#F08080' : '#000000'}
             strokeWidth="2.5"
             strokeLinecap="square"
           />
@@ -247,7 +249,7 @@ export default function StepCashflowChart({ payments, loans, currentFunds }: Ste
                   fontSize="11"
                   fontFamily="sans-serif"
                   fontWeight={isHovered || isCurrent ? '900' : '600'}
-                  fill="#000000"
+                  fill={isDarkMode ? '#9E9B92' : '#000000'}
                   opacity={isHovered || isCurrent ? '1' : '0.7'}
                 >
                   {m}

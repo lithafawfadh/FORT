@@ -576,7 +576,7 @@ Verified by Admin: ${currentUser?.name || 'Lithaf'}`;
       {/* ─── ADD REPAYMENT MODAL ─── */}
       {(showRepaymentModal || showEditRepaymentModal) && createPortal(
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[999] flex items-center justify-center p-4 animate-fadeIn">
-          <div className="w-full max-w-md bg-white border-3 border-black shadow-[8px_8px_0px_#000] p-6 space-y-6">
+          <div className="fort-admin-shell w-full max-w-md bg-white border-3 border-black shadow-[8px_8px_0px_#000] p-6 space-y-6">
             <div className="bg-[#FFE600] border-2 border-black p-3 flex justify-between items-center">
               <h3 className="font-black text-sm uppercase tracking-wider text-black">
                 {showRepaymentModal ? 'Log Repayment' : 'Correct Repayment'}
@@ -632,7 +632,7 @@ Verified by Admin: ${currentUser?.name || 'Lithaf'}`;
       {/* ─── ISSUE LOAN MODAL ─── */}
       {showAddForm && createPortal(
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[999] flex items-center justify-center p-4 animate-fadeIn">
-          <div className="w-full max-w-lg bg-white border-3 border-black shadow-[8px_8px_0px_#000] p-6 space-y-6">
+          <div className="fort-admin-shell w-full max-w-lg bg-white border-3 border-black shadow-[8px_8px_0px_#000] p-6 space-y-6">
             <div className="bg-[#FFE600] border-2 border-black p-3 flex justify-between items-center">
               <h3 className="font-black text-sm uppercase tracking-wider text-black">
                 Issue New Loan
@@ -714,7 +714,7 @@ Verified by Admin: ${currentUser?.name || 'Lithaf'}`;
       {/* ─── EDIT DUE DATE MODAL ─── */}
       {editingDueDate && createPortal(
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[999] flex items-center justify-center p-4 animate-fadeIn">
-          <div className="w-full max-w-sm bg-white border-3 border-black shadow-[8px_8px_0px_#000] p-6 space-y-4">
+          <div className="fort-admin-shell w-full max-w-sm bg-white border-3 border-black shadow-[8px_8px_0px_#000] p-6 space-y-4">
             <h3 className="font-black text-sm uppercase tracking-wider text-black">
               Modify Due Date
             </h3>
@@ -746,7 +746,7 @@ Verified by Admin: ${currentUser?.name || 'Lithaf'}`;
       {/* ─── DELETE CONFIRMATION MODAL ─── */}
       {showDeleteModal && createPortal(
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[999] flex items-center justify-center p-4 animate-fadeIn">
-          <div className="w-full max-w-sm bg-white border-3 border-black shadow-[8px_8px_0px_#000] p-6 space-y-4">
+          <div className="fort-admin-shell w-full max-w-sm bg-white border-3 border-black shadow-[8px_8px_0px_#000] p-6 space-y-4">
             <div className="flex items-center gap-2 text-red-600">
               <AlertCircle className="w-6 h-6 stroke-[2.5]" />
               <h3 className="font-black text-sm uppercase tracking-wider text-black">

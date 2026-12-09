@@ -399,3 +399,282 @@ body {
   animation: tuftSway 3.2s ease-in-out infinite;
   transform-origin: bottom center;
 }
+
+
+/* ============================================================================
+   OBSIDIAN PROOFSHEET — F.O.R.T DARK MODE SYSTEM
+   Zero purple, zero neon glows, zero gradients. Light mode stays 100% untouched.
+   ============================================================================ */
+:root {
+  --fort-canvas: #FAF8F5;
+  --fort-shell: #FFFFFF;
+  --fort-surface: #FFFFFF;
+  --fort-subtle: #F4F2EE;
+  --fort-ink: #000000;
+  --fort-muted: #71717A;
+  --fort-border: #000000;
+  --fort-border-strong: #000000;
+  --fort-shadow: #000000;
+  --fort-accent: #FFE600;
+  --fort-accent-ink: #000000;
+}
+
+html.dark {
+  --fort-canvas: #0C0C0B;
+  --fort-shell: #111110;
+  --fort-surface: #161614;
+  --fort-subtle: #1E1E1B;
+  --fort-ink: #F2EFE9;
+  --fort-muted: #9E9B92;
+  --fort-border: #2D2C28;
+  --fort-border-strong: #4A4842;
+  --fort-shadow: #000000;
+  --fort-accent: #F0DA00;
+  --fort-accent-ink: #0C0C0B;
+  color-scheme: dark;
+}
+
+/* Core shell & surfaces (strictly scoped to dark mode + excludes light print snapshots) */
+html.dark .fort-admin-shell {
+  background-color: var(--fort-canvas) !important;
+  color: var(--fort-ink) !important;
+}
+
+html.dark .fort-admin-shell aside,
+html.dark .fort-admin-shell header,
+html.dark .fort-admin-shell .fort-mobile-nav {
+  background-color: var(--fort-shell) !important;
+  border-color: var(--fort-border) !important;
+}
+
+html.dark .fort-admin-shell header {
+  background-color: rgba(17, 17, 16, 0.92) !important;
+}
+
+/* Sidebar Brand Block: calm matte obsidian with crisp signal yellow mark */
+html.dark .fort-admin-shell .fort-brand-block {
+  background-color: #111110 !important;
+  border-color: var(--fort-border) !important;
+}
+
+html.dark .fort-admin-shell .fort-brand-block .fort-brand-mark {
+  background-color: var(--fort-accent) !important;
+  color: var(--fort-accent-ink) !important;
+  border-color: var(--fort-border) !important;
+}
+
+html.dark .fort-admin-shell .fort-brand-block h1 {
+  color: var(--fort-ink) !important;
+}
+
+html.dark .fort-admin-shell .fort-brand-block p {
+  color: var(--fort-muted) !important;
+}
+
+/* Neo-brutalist cards transformed into Obsidian Proofsheet cards */
+html.dark .fort-admin-shell :not([data-snapshot-light="true"]) .brutal-card,
+html.dark .fort-admin-shell .brutal-card:not([data-snapshot-light="true"]),
+html.dark .fort-obsidian-modal {
+  background-color: var(--fort-surface) !important;
+  border-color: var(--fort-border) !important;
+  color: var(--fort-ink) !important;
+  box-shadow: 4px 4px 0px 0px #000000 !important;
+}
+
+html.dark .fort-admin-shell .brutal-card-hover:hover {
+  border-color: var(--fort-border-strong) !important;
+  box-shadow: 5px 5px 0px 0px #000000 !important;
+}
+
+/* Hero colored KPI cards -> matte obsidian with 4px signature top accent rail (zero glare) */
+html.dark .fort-admin-shell .brutal-card-yellow,
+html.dark .fort-admin-shell .brutal-card-payments,
+html.dark .fort-admin-shell .brutal-card-loans,
+html.dark .fort-admin-shell .brutal-card-donations,
+html.dark .fort-admin-shell .brutal-card-members,
+html.dark .fort-admin-shell .brutal-card-reports,
+html.dark .fort-admin-shell .brutal-card-warnings,
+html.dark .fort-admin-shell .brutal-card-meetings {
+  background-color: #181815 !important;
+  border-color: var(--fort-border) !important;
+  color: var(--fort-ink) !important;
+  box-shadow: 4px 4px 0px 0px #000000 !important;
+}
+
+html.dark .fort-admin-shell .brutal-card-yellow   { border-top: 4px solid #F0DA00 !important; }
+html.dark .fort-admin-shell .brutal-card-payments { border-top: 4px solid #2EC492 !important; }
+html.dark .fort-admin-shell .brutal-card-loans    { border-top: 4px solid #4CC3D9 !important; }
+html.dark .fort-admin-shell .brutal-card-donations{ border-top: 4px solid #D4A373 !important; }
+html.dark .fort-admin-shell .brutal-card-members  { border-top: 4px solid #E59853 !important; }
+html.dark .fort-admin-shell .brutal-card-reports  { border-top: 4px solid #94A3B8 !important; }
+html.dark .fort-admin-shell .brutal-card-warnings { border-top: 4px solid #E06D6D !important; }
+html.dark .fort-admin-shell .brutal-card-meetings { border-top: 4px solid #E8B931 !important; }
+
+/* Buttons & badges */
+html.dark .fort-admin-shell .brutal-btn {
+  border-color: var(--fort-border) !important;
+  box-shadow: 3px 3px 0px 0px #000000 !important;
+}
+
+html.dark .fort-admin-shell .brutal-btn:hover {
+  border-color: var(--fort-border-strong) !important;
+}
+
+html.dark .fort-admin-shell .brutal-badge {
+  border-color: var(--fort-border) !important;
+  box-shadow: 2px 2px 0px 0px #000000 !important;
+}
+
+/* Neutral light utility classes remapped cleanly inside admin shell (excluding light-locked snapshot) */
+html.dark .fort-admin-shell :not([data-snapshot-light="true"]) .bg-white,
+html.dark .fort-admin-shell .bg-white:not([data-snapshot-light="true"]) {
+  background-color: var(--fort-surface) !important;
+}
+
+html.dark .fort-admin-shell .bg-\[\#FAF8F5\],
+html.dark .fort-admin-shell .bg-\[\#F8F9FA\] {
+  background-color: var(--fort-canvas) !important;
+}
+
+html.dark .fort-admin-shell .bg-gray-50,
+html.dark .fort-admin-shell .bg-zinc-50,
+html.dark .fort-admin-shell .bg-neutral-50,
+html.dark .fort-admin-shell .bg-gray-100,
+html.dark .fort-admin-shell .bg-neutral-100 {
+  background-color: var(--fort-subtle) !important;
+}
+
+html.dark .fort-admin-shell .hover\:bg-gray-50:hover,
+html.dark .fort-admin-shell .hover\:bg-neutral-100:hover,
+html.dark .fort-admin-shell .hover\:bg-gray-100:hover,
+html.dark .fort-admin-shell .hover\:bg-yellow-100:hover {
+  background-color: #242420 !important;
+}
+
+/* Structural borders -> architectural dark steel */
+html.dark .fort-admin-shell .border-black,
+html.dark .fort-admin-shell .border-black\/10,
+html.dark .fort-admin-shell .border-black\/15,
+html.dark .fort-admin-shell .border-black\/20,
+html.dark .fort-admin-shell .border-gray-200,
+html.dark .fort-admin-shell .border-zinc-200 {
+  border-color: var(--fort-border) !important;
+}
+
+/* Typography contrast (Bone Ink #F2EFE9 + Stone Muted #9E9B92) */
+html.dark .fort-admin-shell .text-black,
+html.dark .fort-admin-shell .text-gray-900,
+html.dark .fort-admin-shell .text-zinc-900,
+html.dark .fort-admin-shell .text-neutral-900 {
+  color: var(--fort-ink) !important;
+}
+
+html.dark .fort-admin-shell .text-black\/70,
+html.dark .fort-admin-shell .text-black\/60,
+html.dark .fort-admin-shell .text-black\/50,
+html.dark .fort-admin-shell .text-black\/40,
+html.dark .fort-admin-shell .text-gray-600,
+html.dark .fort-admin-shell .text-gray-500,
+html.dark .fort-admin-shell .text-zinc-600,
+html.dark .fort-admin-shell .text-zinc-500 {
+  color: var(--fort-muted) !important;
+}
+
+html.dark .fort-admin-shell input::placeholder,
+html.dark .fort-admin-shell textarea::placeholder {
+  color: #6F6C65 !important;
+}
+
+/* Solid dark badges/icons that used bg-black text-white stay crisp charcoal with bone ink */
+html.dark .fort-admin-shell .bg-black {
+  background-color: #242420 !important;
+  color: var(--fort-ink) !important;
+}
+
+/* Accent-filled buttons/pills (yellow/mint/sky) MUST keep dark high-contrast ink! */
+html.dark .fort-admin-shell .fort-accent-pill,
+html.dark .fort-admin-shell .fort-accent-pill *,
+html.dark .fort-admin-shell .bg-\[\#FFE600\],
+html.dark .fort-admin-shell .bg-\[\#FFE600\] *,
+html.dark .fort-admin-shell .bg-\[\#06D6A0\],
+html.dark .fort-admin-shell .bg-\[\#06D6A0\] *,
+html.dark .fort-admin-shell .bg-\[\#38BDF8\],
+html.dark .fort-admin-shell .bg-\[\#38BDF8\] * {
+  color: #0C0C0B !important;
+}
+
+html.dark .fort-admin-shell .bg-\[\#FFE600\] {
+  background-color: #F0DA00 !important;
+}
+
+/* Status pills (semantic tinted dark grounds — high contrast, zero neon) */
+html.dark .fort-admin-shell .bg-emerald-50,
+html.dark .fort-admin-shell .bg-emerald-100,
+html.dark .fort-admin-shell .bg-green-50,
+html.dark .fort-admin-shell .bg-green-100 {
+  background-color: rgba(46, 196, 146, 0.14) !important;
+  border-color: rgba(74, 222, 128, 0.35) !important;
+}
+
+html.dark .fort-admin-shell .text-emerald-700,
+html.dark .fort-admin-shell .text-emerald-800,
+html.dark .fort-admin-shell .text-green-700,
+html.dark .fort-admin-shell .text-green-800 {
+  color: #4ADE80 !important;
+}
+
+html.dark .fort-admin-shell .bg-red-50,
+html.dark .fort-admin-shell .bg-red-100,
+html.dark .fort-admin-shell .bg-rose-50,
+html.dark .fort-admin-shell .bg-rose-100 {
+  background-color: rgba(239, 68, 68, 0.14) !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+}
+
+html.dark .fort-admin-shell .text-red-700,
+html.dark .fort-admin-shell .text-red-800,
+html.dark .fort-admin-shell .text-red-900,
+html.dark .fort-admin-shell .text-rose-700 {
+  color: #F87171 !important;
+}
+
+html.dark .fort-admin-shell .bg-amber-50,
+html.dark .fort-admin-shell .bg-amber-100,
+html.dark .fort-admin-shell .bg-yellow-50,
+html.dark .fort-admin-shell .bg-yellow-100 {
+  background-color: rgba(240, 218, 0, 0.14) !important;
+  border-color: rgba(240, 218, 0, 0.35) !important;
+}
+
+html.dark .fort-admin-shell .text-amber-700,
+html.dark .fort-admin-shell .text-amber-800,
+html.dark .fort-admin-shell .text-yellow-800 {
+  color: #F0DA00 !important;
+}
+
+/* Remove purple avatar tint in Obsidian dark mode -> crisp signal yellow mark */
+html.dark .fort-admin-shell .bg-\[\#A855F7\] {
+  background-color: #F0DA00 !important;
+  color: #0C0C0B !important;
+}
+
+/* Preserve crisp light print layout inside WhatsApp Snapshot export card */
+html.dark [data-snapshot-light="true"],
+html.dark [data-snapshot-light="true"] .bg-white {
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
+}
+html.dark [data-snapshot-light="true"] .text-black {
+  color: #000000 !important;
+}
+html.dark [data-snapshot-light="true"] .border-black {
+  border-color: #000000 !important;
+}
+
+/* Focus visibility (Apple HIG / WCAG AA) */
+html.dark .fort-admin-shell button:focus-visible,
+html.dark .fort-admin-shell input:focus-visible,
+html.dark .fort-admin-shell select:focus-visible {
+  outline: 2px solid #F0DA00 !important;
+  outline-offset: 2px !important;
+}
