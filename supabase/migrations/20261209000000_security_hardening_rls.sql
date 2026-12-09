@@ -29,7 +29,7 @@ AS $$
   SELECT EXISTS (
     SELECT 1
     FROM public.users
-    WHERE id = auth.uid()::text
+    WHERE id::text = auth.uid()::text
       AND role = 'admin'
       AND COALESCE(status, 'active') = 'active'
   );
@@ -85,10 +85,10 @@ CREATE POLICY "fort_users_insert_admin"
 
 CREATE POLICY "fort_users_update_admin_or_self"
   ON public.users FOR UPDATE TO authenticated
-  USING (public.is_fort_admin() OR id = auth.uid()::text)
+  USING (public.is_fort_admin() OR id::text = auth.uid()::text)
   WITH CHECK (
     public.is_fort_admin()
-    OR (id = auth.uid()::text AND role = (SELECT u.role FROM public.users u WHERE u.id = auth.uid()::text))
+    OR (id::text = auth.uid()::text AND role = (SELECT u.role FROM public.users u WHERE u.id::text = auth.uid()::text))
   );
 
 -- 5. PAYMENTS: Authenticated read; Admins INSERT/UPDATE; NO DELETE POLICY (permanently blocked)
@@ -163,8 +163,8 @@ BEGIN
       ON public.warnings FOR INSERT TO authenticated WITH CHECK (public.is_fort_admin());
     CREATE POLICY "fort_warnings_update_admin_or_recipient"
       ON public.warnings FOR UPDATE TO authenticated
-      USING (public.is_fort_admin() OR member_id = auth.uid()::text)
-      WITH CHECK (public.is_fort_admin() OR member_id = auth.uid()::text);
+      USING (public.is_fort_admin() OR member_id::text = auth.uid()::text)
+      WITH CHECK (public.is_fort_admin() OR member_id::text = auth.uid()::text);
     CREATE POLICY "fort_warnings_delete_admin"
       ON public.warnings FOR DELETE TO authenticated USING (public.is_fort_admin());
   END IF;
