@@ -32,4 +32,4 @@ export function sanitizeUserForClient(user: User): Omit<User, 'password'> {
  * Explicit safe column list for querying `public.users` — never selects `password`.
  */
 export const SAFE_USER_COLUMNS =
-  'id, name, username, role, email, join_date, avatar_url, status, deactivated_at, deactivated_by, deactivation_reason';
+  'id, name, username, role, email, join_date, status, deactivated_at, deactivated_by, deactivation_reason';

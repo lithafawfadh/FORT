@@ -278,7 +278,6 @@ async sendBulkWarnings(memberIds: string[], warning: Omit<Warning, 'id' | 'membe
         role: user.role,
         email: user.email || null,
         join_date: user.joinDate,
-        avatar_url: user.avatarUrl || null,
         status: 'active'
       })
       .select(SAFE_USER_COLUMNS)
