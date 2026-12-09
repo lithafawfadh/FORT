@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { User, Payment } from '../../types';
+import { useApp } from '../../context/AppContext';
 import { Users, CheckCircle, Clock, ArrowRight } from 'lucide-react';
 
 interface MemberComplianceBarsProps {
@@ -9,6 +10,7 @@ interface MemberComplianceBarsProps {
 }
 
 export default function MemberComplianceBars({ members, payments, onSelectMemberTab }: MemberComplianceBarsProps) {
+  const { isDarkMode } = useApp();
   const [hoveredMember, setHoveredMember] = useState<User | null>(null);
 
   const currentMonth = new Date().toLocaleString('default', { month: 'long' });
@@ -17,18 +19,30 @@ export default function MemberComplianceBars({ members, payments, onSelectMember
   // Active members only (strict filter to exclude inactive / exited members)
   const activeMemberList = members.filter(m => m.role === 'member' && m.status !== 'inactive');
 
-  // Pastels matching reference image: Teal, Yellow, Coral, Mint
-  const barColors = [
-    '#5DE0E6', // Teal
-    '#FFE600', // Yellow
-    '#5DE0E6', // Teal
-    '#FFE600', // Yellow
-    '#57E39B', // Mint
-    '#5DE0E6', // Teal
-    '#FFE600', // Yellow
-    '#5DE0E6', // Teal
-    '#57E39B', // Mint
-  ];
+  // Light: crisp brutalist pastels | Dark: muted editorial mineral pigments
+  const barColors = isDarkMode
+    ? [
+        '#4CC3D9', // Cyan Slate
+        '#E8D200', // Signal Ochre
+        '#4CC3D9',
+        '#E8D200',
+        '#2EC492', // Mint Mineral
+        '#4CC3D9',
+        '#E8D200',
+        '#4CC3D9',
+        '#2EC492',
+      ]
+    : [
+        '#5DE0E6', // Teal
+        '#FFE600', // Yellow
+        '#5DE0E6', // Teal
+        '#FFE600', // Yellow
+        '#57E39B', // Mint
+        '#5DE0E6', // Teal
+        '#FFE600', // Yellow
+        '#5DE0E6', // Teal
+        '#57E39B', // Mint
+      ];
 
   // Calculate stats per member
   const memberStats = activeMemberList.map((member, idx) => {
